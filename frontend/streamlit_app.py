@@ -380,9 +380,18 @@ with btn_col:
 
 
 # ============================================================
-# API
+# API / DIRECT LOGIC
 # ============================================================
 def call_api(text: str, url: str) -> dict:
+    if not url or url.lower() == "direct" or url == "http://localhost:8000":
+        # Streamlit Cloud'da backend olmadan direkt çalistir
+        try:
+            from backend.agent import FinanceAgent
+            agent = FinanceAgent()
+            return agent.analyze(text)
+        except Exception as e:
+            return {"status": "error", "message": f"Dahili Hata: {str(e)}"}
+    
     try:
         resp = requests.post(f"{url}/analyze", json={"user_input": text}, timeout=120)
         resp.raise_for_status()
@@ -398,6 +407,15 @@ def call_api(text: str, url: str) -> dict:
 
 
 def call_budget_api(inc: float, text: str, url: str) -> dict:
+    if not url or url.lower() == "direct" or url == "http://localhost:8000":
+        # Streamlit Cloud'da backend olmadan direkt çalistir
+        try:
+            from backend.agent import FinanceAgent
+            agent = FinanceAgent()
+            return agent.analyze_budget(inc, text)
+        except Exception as e:
+            return {"status": "error", "message": f"Dahili Hata: {str(e)}"}
+
     try:
         resp = requests.post(
             f"{url}/budget-analysis",
